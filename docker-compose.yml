@@ -1,12 +1,33 @@
 services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-daymark}
+      POSTGRES_USER: ${POSTGRES_USER:-daymark}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-daymark_dev_password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-daymark} -d ${POSTGRES_DB:-daymark}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-daymark}:${POSTGRES_PASSWORD:-daymark_dev_password}@postgres:5432/${POSTGRES_DB:-daymark}
     ports:
       - "127.0.0.1:5000:5000"
     volumes:
       - ./instance:/app/instance
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   frontend:
     build:
@@ -16,4 +37,7 @@ services:
       - backend
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  postgres_data:
 

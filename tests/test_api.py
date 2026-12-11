@@ -1,6 +1,6 @@
 import unittest
 
-from app import create_app, db
+from backend.app import create_app, db
 
 
 class TaskApiTestCase(unittest.TestCase):

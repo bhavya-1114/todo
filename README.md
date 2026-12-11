@@ -1,20 +1,21 @@
 # Daymark To-do
 
-A full-stack to-do app with a React frontend, a Flask JSON API, and SQLite persistence.
+A full-stack to-do app with a React frontend, a Flask JSON API, and PostgreSQL persistence in Docker.
 
 ## Project layout
 
 - `frontend/` contains the React app and Vite development server.
-- `app.py` provides the Flask API.
-- `instance/todo.db` stores tasks locally.
+- `backend/` contains the Flask API, Dockerfile, and Python dependencies.
+- `postgresql/` documents the PostgreSQL container and its persistent volume.
+- `tests/` contains API tests.
 
 ## Run locally
 
 1. Install the backend dependencies and start Flask:
 
    ```powershell
-   python -m pip install -r requirements.txt
-   python app.py
+   python -m pip install -r backend/requirements.txt
+   python -m backend.app
    ```
 
 2. In a separate terminal, install the frontend dependencies and start Vite:
@@ -37,17 +38,17 @@ Vite proxies `/api` requests to Flask at `http://127.0.0.1:5000`. To host the fr
 - `PATCH /api/tasks/<id>` updates completion from `{"completed":true}`.
 - `DELETE /api/tasks/<id>` deletes a task.
 
-The SQLite database is created automatically at `instance/todo.db`.
+Local runs use SQLite by default. Set `DATABASE_URL` to use another database. The Docker Compose backend connects to PostgreSQL using its service name.
 
 ## Run with Docker
 
-Build and start both containers from the project root:
+Build the frontend and backend, pull PostgreSQL from Docker Hub, and start all three containers from the project root:
 
 ```powershell
 docker compose up --build -d
 ```
 
-Open http://127.0.0.1:8080. The React app is served by Nginx, which proxies API requests to Flask. Flask is also available directly at http://127.0.0.1:5000. Use the IPv4 address instead of `localhost` if it resolves to IPv6 on your system. The existing `instance/todo.db` is mounted into the backend container so task data persists.
+Open http://127.0.0.1:8080. The React app is served by Nginx, which proxies API requests to Flask. Flask is also available directly at http://127.0.0.1:5000. PostgreSQL is available locally at 127.0.0.1:5432. The database data persists in the `postgres_data` Docker volume. Set `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` to customize its credentials; the defaults are for local development only.
 
 Stop the containers with:
 
@@ -55,4 +56,4 @@ Stop the containers with:
 docker compose down
 ```
 
-Set `FRONTEND_PORT` to change the frontend host port.
+This keeps database data. Add `-v` to remove it. Set `FRONTEND_PORT` to change the frontend host port.

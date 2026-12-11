@@ -19,7 +19,7 @@ class Task(db.Model):
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
-        SQLALCHEMY_DATABASE_URI="sqlite:///todo.db",
+        SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///todo.db"),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         CORS_ORIGINS=os.environ.get(
             "CORS_ORIGINS",
